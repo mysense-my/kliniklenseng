@@ -222,6 +222,33 @@ ul,ol{padding:0;list-style:none}
 --sp0:linear(0, 0.0229, 0.0788, 0.1532, 0.2361, 0.3208, 0.403, 0.4802, 0.5509, 0.6146, 0.6711, 0.7207, 0.7638, 0.801, 0.8329, 0.8601, 0.8832, 0.9027, 0.9191, 0.9329, 0.9445, 0.9541, 0.9621, 0.9688, 0.9743, 0.9789, 0.9827, 0.9858, 0.9884, 0.9905, 0.9922, 0.9936, 0.9948, 0.9958, 0.9965, 0.9972, 0.9977, 0.9981, 0.9985, 0.9988, 1);
 --spdrop:linear(0, 0.0276, 0.1017, 0.2092, 0.3377, 0.4764, 0.6158, 0.7483, 0.8682, 0.9716, 1.0562, 1.1213, 1.1671, 1.1949, 1.207, 1.2056, 1.1935, 1.1735, 1.1481, 1.1199, 1.0907, 1.0625, 1.0365, 1.0136, 0.9945, 0.9794, 0.9684, 0.9613, 0.9576, 0.9569, 0.9586, 0.9622, 0.9671, 0.9728, 0.9789, 0.9848, 0.9904, 0.9955, 0.9997, 1.0032, 1); /* 0.874s */}
 
+/* ===== language switcher + per-language type ===== */
+.lang{position:relative;align-self:center}
+.lang-b{display:flex;align-items:center;gap:6px;padding:8px 4px;color:var(--navy);font-size:14px;font-weight:600;line-height:1}
+.lang-b .gl{width:18px;height:18px}
+.lang-b .chev{width:8px;height:6px;transition:transform .3s var(--ease-s)}
+.lang.open .lang-b .chev{transform:rotate(180deg)}
+.lang-dd{position:absolute;right:0;top:100%;margin-top:14px;min-width:170px;display:flex;flex-direction:column;gap:6px;padding:16px 20px;background:var(--white);border-radius:5px;border-bottom:2px solid var(--navy);box-shadow:0 10px 30px rgba(0,0,0,.08);opacity:0;transform:translateY(-20px);visibility:hidden;transition:opacity .45s var(--spdrop),transform .45s var(--spdrop),visibility 0s .45s}
+.lang.open .lang-dd{opacity:1;transform:none;visibility:visible;transition:opacity .45s var(--spdrop),transform .45s var(--spdrop),visibility 0s}
+.lang-dd a{font-size:15px;line-height:185.71%;color:var(--navy);white-space:nowrap;transition:padding .3s var(--spb),color .3s}
+.lang-dd a:hover{padding-left:8px;color:var(--dark)}
+.lang-dd a.on{font-weight:600;color:var(--btn)}
+.hdr.v3:not(.is-solid) .lang-b{color:var(--white)}
+.lang-m{display:none}
+@media (min-width:1200px) and (max-width:1399.98px){.call .ci{display:none}.call{padding-right:18px}}
+@media (max-width:1199.98px){.hb-left{gap:24px}.nl{padding:20px 11px}.nav-drop>.nl{padding-right:19px}.hb-right{gap:10px}.lang-b span,.lang-b .chev{display:none}.lang-b{padding:8px}.lang-b .gl{width:20px;height:20px}.hb-right .btn{padding-left:20px;padding-right:20px}}
+@media (min-width:810px) and (max-width:1199.98px){html[lang="ms"] .nl{padding-left:8px;padding-right:8px}html[lang="ms"] .nav-drop>.nl{padding-right:16px}}
+@media (max-width:809.98px){
+  .hb-right .lang{display:none}
+  .lang-m{display:flex;gap:8px;padding-bottom:5px}
+  .lang-m a{padding:8px 16px;border-radius:5px;background:var(--white);font-size:14px;line-height:1;font-weight:500;color:var(--navy)}
+  .lang-m a.on{background:var(--btn);color:var(--white);font-weight:600}
+}
+/* Chinese: the template font has no CJK glyphs, so system Chinese fonts take over; CJK text never gets negative tracking */
+html[lang^="zh"]{--font:'Plus Jakarta Sans','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC','Noto Sans CJK SC',sans-serif}
+html[lang^="zh"] body *{letter-spacing:0!important}
+html[lang^="zh"] .t-body{line-height:180%}
+
 /* ===== Home (template "Home") ===== */
 /* hero */
 .hm-hero{position:relative;z-index:2;display:flex;justify-content:center;padding:123px 15px 70px;overflow:clip;background:var(--panel)}
@@ -558,6 +585,9 @@ ul,ol{padding:0;list-style:none}
 @media (max-width:1199.98px){.hm-faq{padding:0 15px 30px}.hm-faq .heading{padding-bottom:26px}.hm-fq-col{gap:20px}.hm-fq-col:first-child{padding-right:20px}.hm-fq .no{width:18px;font-size:22px}.hm-fq .acc-a .in{padding-left:39px}.hm-fq .acc-a .in p{padding-top:5px}}
 @media (max-width:809.98px){.hm-faq{padding:0 15px 22px}.hm-fq-wrap{display:grid;grid-template-columns:1fr;gap:20px}.hm-fq-col:first-child{padding-right:0}.hm-fq .no{font-size:20px}}
 .hm-hero.dark-text .hm-badge{color:var(--navy)}
+
+/* hero copy stays on the light side of the client photo (doctor fills the right side) */
+@media (min-width:1200px){.hm-hero-top .t-h1{max-width:600px}.hm-hero-top .t-h5{max-width:520px}}
 
 /* ===== About Us (template "About") — prefix ab- ===== */
 /* hero: heading + 4 photo cards (desktop fan flattens on scroll) */

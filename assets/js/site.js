@@ -98,9 +98,14 @@
         Array.prototype.slice.call(n.childNodes).forEach(function (c) {
           if (c.nodeType === 3) {
             var frag = d.createDocumentFragment();
-            c.textContent.split(/(\s+)/).forEach(function (word) {
+            // CJK has no spaces: every CJK character becomes its own breakable "word"
+            c.textContent.split(/(\s+|[\u2e80-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef])/).forEach(function (word) {
               if (!word) return;
               if (/^\s+$/.test(word)) { frag.appendChild(d.createTextNode(word)); return; }
+              // CJK closing punctuation stays glued to the character before it (no lone "。" at a line start)
+              if (/^[，。、；：！？）」』”’》〉]$/.test(word) && frag.lastChild && frag.lastChild.className === 'wd') {
+                var p = d.createElement('span'); p.className = 'ch'; p.textContent = word; frag.lastChild.appendChild(p); return;
+              }
               var wspan = d.createElement('span'); wspan.className = 'wd';
               Array.from(word).forEach(function (ch) { var s = d.createElement('span'); s.className = 'ch'; s.textContent = ch; wspan.appendChild(s); });
               frag.appendChild(wspan);
@@ -191,6 +196,16 @@
       var t; var open = function () { clearTimeout(t); nd.classList.add('open'); }, close = function () { t = setTimeout(function () { nd.classList.remove('open'); }, 120); };
       nd.addEventListener('mouseenter', open); nd.addEventListener('mouseleave', close);
       nd.addEventListener('focusin', open); nd.addEventListener('focusout', close);
+    });
+    // language dropdown (click, hover on desktop, closes on outside click / Escape)
+    d.querySelectorAll('.lang').forEach(function (lg) {
+      var b = lg.querySelector('.lang-b'); if (!b) return; var t;
+      var set = function (o) { lg.classList.toggle('open', o); b.setAttribute('aria-expanded', o); };
+      b.addEventListener('click', function (e) { e.stopPropagation(); set(!lg.classList.contains('open')); });
+      lg.addEventListener('mouseenter', function () { clearTimeout(t); if (w.matchMedia('(hover:hover)').matches) set(true); });
+      lg.addEventListener('mouseleave', function () { t = setTimeout(function () { set(false); }, 150); });
+      d.addEventListener('click', function (e) { if (!lg.contains(e.target)) set(false); });
+      d.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
     });
     // phone menu
     var hb = h.querySelector('.hamb'), pm = h.querySelector('.m-pages');
