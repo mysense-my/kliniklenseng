@@ -321,10 +321,24 @@
     fit(); w.addEventListener('resize', fit); if (d.fonts) d.fonts.ready.then(fit);
   }
 
+  /* ---------- 12. floating contact button ---------- */
+  function initFab() {
+    var f = d.querySelector('.fab'); if (!f) return;
+    var b = f.querySelector('.fab-b'), t, hover = w.matchMedia('(hover:hover)');
+    var set = function (o) { f.classList.toggle('open', o); b.setAttribute('aria-expanded', o); };
+    f.addEventListener('mouseenter', function () { if (hover.matches) { clearTimeout(t); set(true); } });
+    f.addEventListener('mouseleave', function () { if (hover.matches) t = setTimeout(function () { set(false); }, 250); });
+    b.addEventListener('click', function (e) { e.stopPropagation(); set(!f.classList.contains('open')); });
+    d.addEventListener('click', function (e) { if (!f.contains(e.target)) set(false); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+    var h = d.querySelector('.hdr');   // hide while the phone menu is open
+    if (h) new MutationObserver(function () { f.style.display = h.classList.contains('menu-open') ? 'none' : ''; }).observe(h, { attributes: true, attributeFilter: ['class'] });
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     root.classList.add('js');
-    initFit(); initHeader(); initChars(); initAppear(); initCounters(); initTickers(); initTabs(); initSlides(); initMore(); initForms(); initST();
+    initFit(); initFab(); initHeader(); initChars(); initAppear(); initCounters(); initTickers(); initTabs(); initSlides(); initMore(); initForms(); initST();
     w.addEventListener('scroll', kick, { passive: true });
     var rt; w.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { measureST(); kick(); }, 120); });
     w.addEventListener('load', function () { measureST(); kick(); });
