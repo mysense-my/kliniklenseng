@@ -247,6 +247,10 @@ ul, ol { list-style: none; }
 .hcard__texts { display: flex; flex-direction: column; gap: 6px; flex: 1 1 0; min-width: 0; }
 .hcard__val { color: var(--c-heading); }
 .hcard__lab { color: var(--c-body); }
+.hcard__line { display: block; white-space: nowrap; }
+@media (max-width: 1199.98px) { .hcard__line { font-size: clamp(15px, 1.75vw, 18px); letter-spacing: 0; } }
+@media (max-width: 809.98px) { .hcard__line { font-size: min(16px, 4.1vw); } }
+@media (max-width: 349.98px) { .hcard__av--ic { display: none; } }   
 @media (max-width: 1199.98px) { .hero__wrap { gap: 48px; } .hero__grid { grid-template-columns: repeat(2, minmax(50px, 1fr)); } }
 @media (max-width: 809.98px) {
   .hero { padding-top: 116px; } .hero__wrap { gap: 32px; }
