@@ -152,6 +152,7 @@
   const scrubCards = hero ? $$('[data-scrub-x],[data-scrub-y]', hero) : [];
   const appts = $$('[data-appt]');
   const pastSecs = $$('[data-roll],[data-cta]');
+  const drifts = $$('[data-drift]');
   const fab = d.querySelector('[data-fabs]');
   const fabAvoid = $$('.foot__copy, .foot__credit');
   function docTop(el) { return el.getBoundingClientRect().top + scrollY; }
@@ -185,6 +186,10 @@
       card.style.transform = `scale(${p})`;
       sec.classList.toggle('is-active', RM || (r.top <= 0 && r.bottom > 0));
     });
+    if (!RM) drifts.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.height && r.bottom > -100 && r.top < vh + 100) el.firstElementChild.style.transform = `translate3d(0, ${((clamp((vh - r.top) / (vh + r.height), 0, 1) - .5) * -8).toFixed(2)}%, 0)`;
+    });
     pastSecs.forEach(sec => { sec.classList.toggle('is-past', sec.getBoundingClientRect().bottom <= vh); });
     if (fab) fab.classList.toggle('is-off', fabOff);
   }
@@ -216,6 +221,29 @@
       items.forEach(o => { if (o !== it && o.classList.contains('is-open')) set(o, false); });
       set(it, open);
     }));
+  }
+
+  
+  function pickInit(root) {
+    const items = $$('.pitem', root), photos = $$('.pick__ph', root);
+    let cur = 0, z = 1;
+    const mark = (it, open) => { it.classList.toggle('is-open', open); it.querySelector('.pitem__head').setAttribute('aria-expanded', open ? 'true' : 'false'); };
+    function show(i) {
+      if (i === cur) return;
+      const el = photos[i], down = i > cur;
+      cur = i;
+      el.style.zIndex = ++z; el.classList.add('is-on');
+      const tidy = () => photos.forEach((p, k) => { if (k !== cur && +p.style.zIndex < +el.style.zIndex) p.classList.remove('is-on'); });
+      if (RM) { tidy(); return; }
+      el.animate([{ clipPath: down ? 'inset(100% 0 0 0)' : 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 800, easing: 'cubic-bezier(.65,0,.2,1)' }).onfinish = tidy;
+      el.firstElementChild.animate([{ transform: `translateY(${down ? 12 : -12}%) scale(1.12)` }, { transform: 'none' }], { duration: 1000, easing: 'cubic-bezier(.5,0,.15,1)' });
+    }
+    items.forEach((it, i) => it.querySelector('.pitem__head').addEventListener('click', () => {
+      if (mqPhone.matches) { mark(it, !it.classList.contains('is-open')); return; }
+      items.forEach((o, k) => mark(o, k === i));
+      show(i);
+    }));
+    mqPhone.addEventListener('change', () => { if (!mqPhone.matches) items.forEach((o, k) => mark(o, k === cur)); });
   }
 
   
@@ -370,6 +398,7 @@
     $$('[data-count]').forEach(counter);
     $$('[data-ticker]').forEach(ticker);
     $$('[data-faq]').forEach(faqInit);
+    $$('[data-pick]').forEach(pickInit);
     $$('[data-nav]').forEach(navInit);
     $$('[data-panels]').forEach(panelSearch);
     $$('[data-open-now]').forEach(openNow);
